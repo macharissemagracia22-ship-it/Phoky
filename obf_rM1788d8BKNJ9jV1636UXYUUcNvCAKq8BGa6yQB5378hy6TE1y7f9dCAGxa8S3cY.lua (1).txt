@@ -1,0 +1,389 @@
+local VALID_KEY = "EXAMPLE123"
+local KEY_LINK = "https://www.roblox.com.mu/communities/5873425879/unset"
+
+-- ============ SERVICES ============
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- clean up any old copy first
+local old = playerGui:FindFirstChild("KeySystemGui")
+if old then old:Destroy() end
+
+-- ============ SCREEN GUI ============
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "KeySystemGui"
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = playerGui
+
+-- ============ MAIN FRAME ============
+local main = Instance.new("Frame")
+main.Name = "Main"
+main.Size = UDim2.new(0, 400, 0, 420)
+main.Position = UDim2.new(0.5, -200, 0.5, -210)
+main.BackgroundColor3 = Color3.fromRGB(6, 6, 7)
+main.BorderSizePixel = 0
+main.ClipsDescendants = false
+main.Parent = screenGui
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 16)
+mainCorner.Parent = main
+
+-- glowing animated stroke (pulses between red + white)
+local mainStroke = Instance.new("UIStroke")
+mainStroke.Color = Color3.fromRGB(255, 45, 70)
+mainStroke.Thickness = 2
+mainStroke.Transparency = 0.1
+mainStroke.Parent = main
+
+local pulseTween = TweenService:Create(
+mainStroke,
+TweenInfo.new(1.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+{ Color = Color3.fromRGB(255, 255, 255) }
+)
+pulseTween:Play()
+
+-- soft glow behind the panel (built-in Roblox blur image)
+local glow = Instance.new("ImageLabel")
+glow.Name = "Glow"
+glow.BackgroundTransparency = 1
+glow.Image = "rbxassetid://5028857084"
+glow.ImageColor3 = Color3.fromRGB(255, 40, 65)
+glow.ImageTransparency = 0.6
+glow.Size = UDim2.new(1, 120, 1, 120)
+glow.Position = UDim2.new(0.5, 0, 0.5, 0)
+glow.AnchorPoint = Vector2.new(0.5, 0.5)
+glow.ZIndex = 0
+glow.Parent = main
+
+local bgGradient = Instance.new("UIGradient")
+bgGradient.Color = ColorSequence.new({
+ColorSequenceKeypoint.new(0, Color3.fromRGB(16, 12, 14)),
+ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 0, 0)),
+})
+bgGradient.Rotation = 60
+bgGradient.Parent = main
+
+-- ============ TITLE ============
+local titleWrap = Instance.new("Frame")
+titleWrap.Size = UDim2.new(1, 0, 0, 74)
+titleWrap.BackgroundTransparency = 1
+titleWrap.Parent = main
+
+local brandTitle = Instance.new("TextLabel")
+brandTitle.Size = UDim2.new(1, 0, 0, 36)
+brandTitle.Position = UDim2.new(0, 0, 0, 14)
+brandTitle.BackgroundTransparency = 1
+brandTitle.Text = "2Y SCRIPTS"
+brandTitle.Font = Enum.Font.GothamBlack
+brandTitle.TextSize = 30
+brandTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+brandTitle.Parent = titleWrap
+
+-- silver-to-red gradient across the brand text
+local titleGradient = Instance.new("UIGradient")
+titleGradient.Color = ColorSequence.new({
+ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+ColorSequenceKeypoint.new(0.6, Color3.fromRGB(220, 220, 222)),
+ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 60, 85)),
+})
+titleGradient.Parent = brandTitle
+
+local subtitle = Instance.new("TextLabel")
+subtitle.Size = UDim2.new(1, 0, 0, 16)
+subtitle.Position = UDim2.new(0, 0, 0, 50)
+subtitle.BackgroundTransparency = 1
+subtitle.Text = "K E Y S Y S T E M"
+subtitle.Font = Enum.Font.Gotham
+subtitle.TextSize = 12
+subtitle.TextColor3 = Color3.fromRGB(140, 140, 145)
+subtitle.Parent = titleWrap
+
+-- thin glowing divider under the title
+local divider = Instance.new("Frame")
+divider.Size = UDim2.new(1, -32, 0, 2)
+divider.Position = UDim2.new(0, 16, 0, 74)
+divider.BorderSizePixel = 0
+divider.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+divider.Parent = main
+
+local dividerGradient = Instance.new("UIGradient")
+dividerGradient.Color = ColorSequence.new({
+ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 45, 70)),
+ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
+ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 45, 70)),
+})
+dividerGradient.Parent = divider
+
+local dividerCorner = Instance.new("UICorner")
+dividerCorner.CornerRadius = UDim.new(1, 0)
+dividerCorner.Parent = divider
+
+-- ============ CLOSE BUTTON ============
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 28, 0, 28)
+closeBtn.Position = UDim2.new(1, -38, 0, 12)
+closeBtn.BackgroundColor3 = Color3.fromRGB(18, 18, 20)
+closeBtn.Text = "âœ•"
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 14
+closeBtn.AutoButtonColor = true
+closeBtn.Parent = main
+
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 8)
+closeCorner.Parent = closeBtn
+
+closeBtn.MouseButton1Click:Connect(function()
+screenGui:Destroy()
+end)
+
+-- ============ DRAG LOGIC (drag from the title area) ============
+local dragging, dragInput, dragStart, startPos
+
+local function update(input)
+local delta = input.Position - dragStart
+main.Position = UDim2.new(
+startPos.X.Scale, startPos.X.Offset + delta.X,
+startPos.Y.Scale, startPos.Y.Offset + delta.Y
+)
+end
+
+titleWrap.Active = true
+titleWrap.InputBegan:Connect(function(input)
+if input.UserInputType == Enum.UserInputType.MouseButton1
+or input.UserInputType == Enum.UserInputType.Touch then
+dragging = true
+dragStart = input.Position
+startPos = main.Position
+input.Changed:Connect(function()
+if input.UserInputState == Enum.UserInputState.End then
+dragging = false
+end
+end)
+end
+end)
+
+titleWrap.InputChanged:Connect(function(input)
+if input.UserInputType == Enum.UserInputType.MouseMovement
+or input.UserInputType == Enum.UserInputType.Touch then
+dragInput = input
+end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+if input == dragInput and dragging then
+update(input)
+end
+end)
+
+-- ============ BODY (stacked vertically) ============
+local body = Instance.new("Frame")
+body.Size = UDim2.new(1, -32, 1, -102)
+body.Position = UDim2.new(0, 16, 0, 86)
+body.BackgroundTransparency = 1
+body.Parent = main
+
+-- little helper to add a soft hover glow to a button
+local function addHover(button, baseColor, hoverColor)
+button.MouseEnter:Connect(function()
+TweenService:Create(button, TweenInfo.new(0.15), { BackgroundColor3 = hoverColor }):Play()
+end)
+button.MouseLeave:Connect(function()
+TweenService:Create(button, TweenInfo.new(0.15), { BackgroundColor3 = baseColor }):Play()
+end)
+end
+
+-- ============ TOP PANEL: CHECK KEY ============
+local topPanel = Instance.new("Frame")
+topPanel.Size = UDim2.new(1, 0, 0, 158)
+topPanel.Position = UDim2.new(0, 0, 0, 0)
+topPanel.BackgroundColor3 = Color3.fromRGB(13, 13, 14)
+topPanel.Parent = body
+
+local topCorner = Instance.new("UICorner")
+topCorner.CornerRadius = UDim.new(0, 12)
+topCorner.Parent = topPanel
+
+local topStroke = Instance.new("UIStroke")
+topStroke.Color = Color3.fromRGB(60, 60, 62)
+topStroke.Thickness = 1
+topStroke.Transparency = 0.4
+topStroke.Parent = topPanel
+
+local topLabel = Instance.new("TextLabel")
+topLabel.Size = UDim2.new(1, -16, 0, 20)
+topLabel.Position = UDim2.new(0, 8, 0, 10)
+topLabel.BackgroundTransparency = 1
+topLabel.Text = "ðŸ”’ Enter Key"
+topLabel.TextColor3 = Color3.fromRGB(200, 200, 205)
+topLabel.Font = Enum.Font.GothamMedium
+topLabel.TextSize = 13
+topLabel.TextXAlignment = Enum.TextXAlignment.Left
+topLabel.Parent = topPanel
+
+local keyBox = Instance.new("TextBox")
+keyBox.Size = UDim2.new(1, -16, 0, 34)
+keyBox.Position = UDim2.new(0, 8, 0, 34)
+keyBox.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+keyBox.PlaceholderText = "Paste key here..."
+keyBox.Text = ""
+keyBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+keyBox.PlaceholderColor3 = Color3.fromRGB(110, 110, 112)
+keyBox.Font = Enum.Font.Gotham
+keyBox.TextSize = 13
+keyBox.ClearTextOnFocus = false
+keyBox.Parent = topPanel
+
+local keyBoxCorner = Instance.new("UICorner")
+keyBoxCorner.CornerRadius = UDim.new(0, 8)
+keyBoxCorner.Parent = keyBox
+
+local keyBoxStroke = Instance.new("UIStroke")
+keyBoxStroke.Color = Color3.fromRGB(255, 45, 70)
+keyBoxStroke.Thickness = 1
+keyBoxStroke.Transparency = 0.7
+keyBoxStroke.Parent = keyBox
+
+local checkBtn = Instance.new("TextButton")
+checkBtn.Size = UDim2.new(1, -16, 0, 36)
+checkBtn.Position = UDim2.new(0, 8, 0, 78)
+checkBtn.BackgroundColor3 = Color3.fromRGB(220, 30, 55)
+checkBtn.Text = "Check Key"
+checkBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+checkBtn.Font = Enum.Font.GothamBold
+checkBtn.TextSize = 14
+checkBtn.AutoButtonColor = false
+checkBtn.Parent = topPanel
+
+local checkBtnCorner = Instance.new("UICorner")
+checkBtnCorner.CornerRadius = UDim.new(0, 8)
+checkBtnCorner.Parent = checkBtn
+addHover(checkBtn, Color3.fromRGB(220, 30, 55), Color3.fromRGB(255, 55, 85))
+
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Size = UDim2.new(1, -16, 0, 20)
+statusLabel.Position = UDim2.new(0, 8, 0, 122)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Text = ""
+statusLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+statusLabel.Font = Enum.Font.GothamBold
+statusLabel.TextSize = 13
+statusLabel.Parent = topPanel
+
+checkBtn.MouseButton1Click:Connect(function()
+local input = keyBox.Text
+
+if input == VALID_KEY then
+statusLabel.Text = "âœ… Key Valid!"
+statusLabel.TextColor3 = Color3.fromRGB(100, 255, 140)
+
+-- ðŸ‘‡ put whatever should happen on a valid key here
+-- e.g. load your actual script, close this GUI, etc.
+-- task.wait(1)
+-- screenGui:Destroy()
+else
+statusLabel.Text = "âŒ Invalid Key"
+statusLabel.TextColor3 = Color3.fromRGB(255, 90, 90)
+end
+end)
+
+-- ============ BOTTOM PANEL: COPY LINK ============
+local bottomPanel = Instance.new("Frame")
+bottomPanel.Size = UDim2.new(1, 0, 0, 130)
+bottomPanel.Position = UDim2.new(0, 0, 0, 170)
+bottomPanel.BackgroundColor3 = Color3.fromRGB(13, 13, 14)
+bottomPanel.Parent = body
+
+local bottomCorner = Instance.new("UICorner")
+bottomCorner.CornerRadius = UDim.new(0, 12)
+bottomCorner.Parent = bottomPanel
+
+local bottomStroke = Instance.new("UIStroke")
+bottomStroke.Color = Color3.fromRGB(60, 60, 62)
+bottomStroke.Thickness = 1
+bottomStroke.Transparency = 0.4
+bottomStroke.Parent = bottomPanel
+
+local bottomLabel = Instance.new("TextLabel")
+bottomLabel.Size = UDim2.new(1, -16, 0, 20)
+bottomLabel.Position = UDim2.new(0, 8, 0, 10)
+bottomLabel.BackgroundTransparency = 1
+bottomLabel.Text = "ðŸ”— Get Key Link"
+bottomLabel.TextColor3 = Color3.fromRGB(200, 200, 205)
+bottomLabel.Font = Enum.Font.GothamMedium
+bottomLabel.TextSize = 13
+bottomLabel.TextXAlignment = Enum.TextXAlignment.Left
+bottomLabel.Parent = bottomPanel
+
+local linkPreview = Instance.new("TextBox")
+linkPreview.Size = UDim2.new(1, -16, 0, 34)
+linkPreview.Position = UDim2.new(0, 8, 0, 34)
+linkPreview.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+linkPreview.Text = KEY_LINK
+linkPreview.TextColor3 = Color3.fromRGB(230, 230, 235)
+linkPreview.Font = Enum.Font.Gotham
+linkPreview.TextSize = 12
+linkPreview.ClearTextOnFocus = false
+linkPreview.TextEditable = false
+linkPreview.ClipsDescendants = true
+linkPreview.Parent = bottomPanel
+
+local linkCorner = Instance.new("UICorner")
+linkCorner.CornerRadius = UDim.new(0, 8)
+linkCorner.Parent = linkPreview
+
+local linkStroke = Instance.new("UIStroke")
+linkStroke.Color = Color3.fromRGB(255, 255, 255)
+linkStroke.Thickness = 1
+linkStroke.Transparency = 0.75
+linkStroke.Parent = linkPreview
+
+local copyBtn = Instance.new("TextButton")
+copyBtn.Size = UDim2.new(1, -16, 0, 36)
+copyBtn.Position = UDim2.new(0, 8, 0, 78)
+copyBtn.BackgroundColor3 = Color3.fromRGB(230, 230, 235)
+copyBtn.Text = "Copy Link"
+copyBtn.TextColor3 = Color3.fromRGB(10, 10, 12)
+copyBtn.Font = Enum.Font.GothamBold
+copyBtn.TextSize = 14
+copyBtn.AutoButtonColor = false
+copyBtn.Parent = bottomPanel
+
+local copyBtnCorner = Instance.new("UICorner")
+copyBtnCorner.CornerRadius = UDim.new(0, 8)
+copyBtnCorner.Parent = copyBtn
+addHover(copyBtn, Color3.fromRGB(230, 230, 235), Color3.fromRGB(255, 255, 255))
+
+copyBtn.MouseButton1Click:Connect(function()
+local copied = false
+
+-- setclipboard only exists on some executors, not in standard
+-- Roblox client scripts â€” this pcall keeps it from erroring out
+-- if it's not available in your environment
+pcall(function()
+setclipboard(KEY_LINK)
+copied = true
+end)
+
+if copied then
+copyBtn.Text = "Copied! âœ…"
+else
+-- fallback: auto-select the text so the player can hit Ctrl+C
+linkPreview.TextEditable = true
+linkPreview:CaptureFocus()
+linkPreview.SelectionStart = 1
+linkPreview.CursorPosition = #linkPreview.Text + 1
+copyBtn.Text = "Select & Ctrl+C"
+end
+
+task.wait(1.5)
+copyBtn.Text = "Copy Link"
+linkPreview.TextEditable = false
+end)
